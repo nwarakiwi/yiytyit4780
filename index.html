@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spelling Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to right, #ffecd2, #fcb69f);
+  padding: 20px;
+  min-height: 100vh;
+}
+.box {
+  background: #ffffffcc;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 450px;
+  margin: auto;
+  text-align: center;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+.word {
+  font-size: 28px;
+  letter-spacing: 4px;
+  margin-bottom: 15px;
+  color: #ff5722;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  font-size: 18px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button {
+  padding: 12px;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.check { background: #4caf50; color: white; }
+.help { background: #2196f3; color: white; }
+.add { background: #9c27b0; color: white; }
+.result { margin-top: 10px; font-weight: bold; font-size: 18px; color: #333; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div class="word" id="maskedWord"></div>
+  <input id="answer" placeholder="Type the word here">
+  <button class="check" onclick="check()">Check</button>
+  <button class="help" onclick="showHelp()">Help</button>
+  <button class="add" onclick="addWord()">Add Word</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+let words = [
+  {en:"brown", ar:"بني"},
+  {en:"black", ar:"أسود"},
+  {en:"white", ar:"أبيض"},
+  {en:"pink", ar:"زهري"},
+  {en:"purple", ar:"بنفسجي"},
+  {en:"green", ar:"أخضر"},
+  {en:"yellow", ar:"أصفر"},
+  {en:"orange", ar:"برتقالي"},
+  {en:"teeth", ar:"أسنان"},
+  {en:"tooth", ar:"سن"},
+  {en:"toes", ar:"أصابع القدم"},
+  {en:"ostrich", ar:"نعامة"},
+  {en:"hippo", ar:"فرس النهر"},
+  {en:"lion", ar:"أسد"},
+  {en:"bear", ar:"دب"},
+  {en:"koala", ar:"كوالا"},
+  {en:"giraffe", ar:"زرافة"},
+  {en:"kangaroo", ar:"كنغر"},
+  {en:"monkey", ar:"قرد"},
+  {en:"snake", ar:"ثعبان"},
+  {en:"octopus", ar:"أخطبوط"},
+  {en:"parrot", ar:"ببغاء"},
+  {en:"cherry", ar:"كرز"},
+  {en:"apricot", ar:"مشمش"},
+  {en:"sandwich", ar:"ساندويتش"},
+  {en:"rice", ar:"أرز"},
+  {en:"pasta", ar:"مكرونة"},
+  {en:"banana", ar:"موز"},
+  {en:"cookies", ar:"كوكيز"}
+];
+
+let current;
+
+function maskWord(word) {
+  let letters = word.split("");
+  let removeCount = Math.random() > 0.5 ? 1 : 2;
+  removeCount = Math.min(removeCount, Math.floor(word.length / 2));
+  let indexes = [];
+  while (indexes.length < removeCount) {
+    let i = Math.floor(Math.random() * letters.length);
+    if (!indexes.includes(i)) indexes.push(i);
+  }
+  indexes.forEach(i => letters[i] = "_");
+  return letters.join(" ");
+}
+
+function newWord() {
+  current = words[Math.floor(Math.random() * words.length)];
+  document.getElementById("maskedWord").innerText = maskWord(current.en);
+  document.getElementById("answer").value = "";
+  document.getElementById("result").innerText = "";
+}
+
+function check() {
+  let ans = document.getElementById("answer").value.trim().toLowerCase();
+  let correct = current.en.toLowerCase();
+
+  // إذا الكلمة تحتوي على فراغات داخلية، لازم تكتبيها بالمسافات
+  if(correct.includes(" ")) {
+    ans = ans.replace(/\s+/g," ");
+  } else {
+    ans = ans.replace(/\s+/g,"");
+    correct = correct.replace(/\s+/g,"");
+  }
+
+  document.getElementById("result").innerText =
+    ans === correct ? "✔ Correct" : "✖ Wrong";
+
+  if(ans === correct) setTimeout(newWord,800);
+}
+
+function showHelp() {
+  document.getElementById("result").innerText = current.ar;
+}
+
+function addWord() {
+  let en = prompt("English word:");
+  let ar = prompt("Meaning in Arabic:");
+  if(en && ar) {
+    words.push({en: en.toLowerCase(), ar});
+    alert("Word added ✔");
+  }
+}
+
+newWord();
+</script>
+
+</body>
+</html>
